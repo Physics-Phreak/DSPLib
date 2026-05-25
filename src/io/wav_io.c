@@ -52,16 +52,13 @@ int export_wav(const char* filename, Signal* signal, WavHeader* header){
 
     if (file == NULL) return 1;
 
-    // Update header values, skipped for now
-    /*
     header->channels = 1;
     header->bits_per_sample = 16;
     header->data_size = signal->length * sizeof(int16_t);
-    header->overall_size = header->data_size + sizeof(WavHeader) - 8;
+    header->overall_size = header->data_size + 36;
     header->sample_rate = signal->sample_rate;
     header->byterate = header->sample_rate * header->channels * header->bits_per_sample / 8;
     header->block_align = header->channels * header->bits_per_sample / 8;
-    */
 
     // Write header
     fwrite(

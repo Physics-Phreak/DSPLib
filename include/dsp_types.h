@@ -20,6 +20,7 @@ typedef struct {
 } Spectrum;
 
 // WAV file header
+#pragma pack(push, 1) // Ensure no padding
 typedef struct {
     char riff[4];
     int overall_size;
@@ -39,6 +40,6 @@ typedef struct {
     char data_chunk_header[4];
     int data_size;
 } WavHeader;
-
+#pragma pack(pop)
 
 #endif
