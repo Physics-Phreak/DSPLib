@@ -1,6 +1,6 @@
 CC = gcc
 
-CFLAGS = -Wall -Wextra -std=c99 -Iinclude
+CFLAGS = -Wall -Wextra -std=c99 -Iinclude -g 
 
 LDFLAGS = -lm
 
@@ -8,7 +8,8 @@ SRC = $(wildcard src/*.c) \
       $(wildcard src/io/*.c) \
       $(wildcard src/transforms/*.c) \
       $(wildcard src/filters/*.c) \
-      $(wildcard src/signal/*.c)
+      $(wildcard src/signal/*.c) \
+      $(wildcard src/utils/*.c)
 
 OUT = main
 

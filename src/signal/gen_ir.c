@@ -1,3 +1,5 @@
+// File to generate impulse responses of some stndard types
+
 #include <stdio.h>
 #include <stdlib.h>
 

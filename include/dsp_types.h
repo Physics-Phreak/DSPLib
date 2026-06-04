@@ -7,17 +7,15 @@
 typedef struct {
     float* data;
     int length;
-    int sample_rate;
+    int sample_rate; // in Hz
 } Signal;
 
 typedef struct {
-    float* magnitude;
-    float* phase;
-    float w_lower; // Lower limit of the frequency range
-    float w_upper; // Upper limit of the frequency range
-    float dw;      // Frequency resolution
+    float* realCoeff;
+    float* imgCoeff;
     int length;
-} Spectrum;
+    int signal_sample_rate; // Sample rate of the original signal in Hz, for reference
+} Spectrum; // Specifically for FFT, cause resolution and things can be found from length
 
 // WAV file header
 #pragma pack(push, 1) // Ensure no padding
