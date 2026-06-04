@@ -1,4 +1,4 @@
-#DSPLib
+# DSPLib
 
 This is a playground for me to try and implement various DSP algorithms and techniques. It also includes helper functions for various tasks, such as importing audio files, generating example signals etc. So far this project includes implementations of
 - Classical Convolution 
