@@ -8,7 +8,7 @@
 
 #define M_PI 3.14159265358979323846
 
-// Impulse response generator functions
 void pad_zeros_post_signal(Signal* signal, int new_length);
+void crop_to_length(Signal* signal, int new_length);
 
 #endif

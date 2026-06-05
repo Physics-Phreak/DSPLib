@@ -20,9 +20,9 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
     // - https://vanhunteradams.com/FFT/FFT.html [for overview of implementation]
     // - Signals, Systems and Signal Processing - P. P. Vaidhyanathan [for overview of FFT]
     
-    // The implementation differs in a few ways from the the above code reference, 
-    //    including the 1/2N factor in the transform. The intuition for the
-    //    implementation comes from the above textbook.
+    // The implementation differs in a few ways from the the above code reference. 
+    //    The intuition for the implementation comes from the above textbook.
+    //    A factor of 1/2 is applied to every pass to normalise the transform
 
     // Also for my own future reference, I have included the following relations
     //      dw = w_s/N where dw is the angular frequency resolution,
@@ -35,7 +35,7 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
     //      Hence in cases where f_s = N (in value), f = k (again in value)
 
     unsigned int num_samples = 1 << N; // 2^N samples
-    if (input->length != num_samples) {
+    if ((unsigned int)input->length != num_samples) {
         fprintf(stderr, "Error: Input signal length must be 2^N for FFT.\n");
         return;
     }
@@ -110,10 +110,10 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
                 oddReal = tempReal[j + i + batch_size/2]*twiddleReal - tempImg[j + i + batch_size/2]*twiddleImg;
                 oddImg = tempReal[j + i + batch_size/2]*twiddleImg + tempImg[j + i + batch_size/2]*twiddleReal;
 
-                tempReal[j + i] = evenReal + oddReal;
-                tempImg[j + i] = evenImg + oddImg;
-                tempReal[j + i + batch_size/2] = evenReal - oddReal;
-                tempImg[j + i + batch_size/2] = evenImg - oddImg;
+                tempReal[j + i] = (evenReal + oddReal)/2.0;
+                tempImg[j + i] = (evenImg + oddImg)/2.0;
+                tempReal[j + i + batch_size/2] = (evenReal - oddReal)/2.0;
+                tempImg[j + i + batch_size/2] = (evenImg - oddImg)/2.0;
             }
         }
     }

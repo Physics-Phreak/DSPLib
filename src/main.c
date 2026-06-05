@@ -45,28 +45,50 @@ int main(int argc, char *argv[]) {
 
     // Currently doesnt perform an error handling
 
-    float signal_freq = atof(argv[1]); //Frequency in Hz
-    unsigned int sample_rate = 1 << atoi(argv[2]);
+    int signal_length = 1 << atoi(argv[1]);
 
-    Signal testSin;
-    Spectrum testSinSpectrum;
+    Signal testSig;
+    Signal reconstructedSig;
+    Spectrum testSpectrum;
+
+    WavHeader signalHeader;
 
     // Test sin wave is generated
-    generate_sine_wave(&testSin, signal_freq, 1.0f, sample_rate);
+    // generate_sine_wave(&testSig, 440, 1.0f, 44100);
+    // pad_zeros_post_signal(&testSig, signal_length);
     
-    testSinSpectrum.realCoeff = (float*)calloc(testSin.length, sizeof(float));
-    testSinSpectrum.imgCoeff = (float*)calloc(testSin.length, sizeof(float));
+    import_wav("data/test_shortened_44100.wav", &testSig, &signalHeader);
+    if (testSig.length > signal_length) {
+        fprintf(stderr, "Error: Signal length exceeds specified length for FFT.\n");
+        return 1;
+    }
+    int old_length = testSig.length;
+    if (testSig.length < signal_length) pad_zeros_post_signal(&testSig, signal_length);
+    
+
+    testSpectrum.realCoeff = (float*)calloc(testSig.length, sizeof(float));
+    testSpectrum.imgCoeff = (float*)calloc(testSig.length, sizeof(float));
 
     // FFT is performed
-    dsp_fft_real(&testSin, &testSinSpectrum, (unsigned int)atoi(argv[2]));
-
-    // Spectrum saved to csv file
-    export_spectrum("sine_wave_spectrum.csv", &testSinSpectrum);
+    dsp_fft_real(&testSig, &testSpectrum, (unsigned int)atoi(argv[1]));
+    export_spectrum("sine_wave_spectrum.csv", &testSpectrum);
     
+    // Reconstruct the signal
+    dsp_additive_synthesis_real(&testSpectrum, &reconstructedSig, atof(argv[2]));
+    
+    // FFT on recontructed signal
+    dsp_fft_real(&reconstructedSig, &testSpectrum, (unsigned int)atoi(argv[1]));
+    export_spectrum("sine_wave_spectrum_reconstructed.csv", &testSpectrum);
+    
+    // export new audio
+    crop_to_length(&reconstructedSig, old_length);
+    export_wav("data/reconstructed_test.wav", &reconstructedSig, &signalHeader);
+
     // Free allocated memory
-    free(testSin.data);
-    free(testSinSpectrum.realCoeff);
-    free(testSinSpectrum.imgCoeff);
+    free(testSig.data);
+    free(reconstructedSig.data);
+    free(testSpectrum.realCoeff);
+    free(testSpectrum.imgCoeff);
 
     return 0;
 }
