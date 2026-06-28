@@ -17,6 +17,15 @@ typedef struct {
     int signal_sample_rate; // Sample rate of the original signal in Hz, for reference
 } Spectrum; // Specifically for FFT, cause resolution and things can be found from length
 
+typedef struct {
+    Spectrum* spectrumArray;
+    int segment_length;
+    int num_segments;
+    int segment_jump;
+    int total_length;
+    int signal_sample_rate;
+} Spectrogram;
+
 // WAV file header
 #pragma pack(push, 1) // Ensure no padding
 typedef struct {

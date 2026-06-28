@@ -13,3 +13,5 @@ A (shortened) list of helper functions/scripts includes
 - Functions to import and export an FFT spectrum as CSV
 - Functions to generate a sine wave and an echo impulse response
 - A python script to plot the spectrum CSVs using matplotlib
+
+As much as I wanted to not have any additional libraries (atleast on the C side) for this to run, I included the hdf5 library just to save and load the spectrogram data

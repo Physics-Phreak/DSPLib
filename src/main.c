@@ -38,14 +38,13 @@ void echoTest(char *input_filename, char *output_filename) {
     free(output_signal.data);
 }
 
-int main(int argc, char *argv[]) {
-
-    // First argument is sin wave frequency in Hz 
+void testAdditiveSynthesis(char *input_filename, char *output_filename, int sample_length) {
+    // First argument is sin wave frequency in Hz (ignore, this is if a wave also has to be generated)
     // Second argument is the number of samples as a power of 2 (same is used as sin wave sample rate in Hz)
 
-    // Currently doesnt perform an error handling
+    // Filenames are for the audio files, not the spectrum
 
-    int signal_length = 1 << atoi(argv[1]);
+    // Currently doesnt perform an error handling
 
     Signal testSig;
     Signal reconstructedSig;
@@ -57,38 +56,63 @@ int main(int argc, char *argv[]) {
     // generate_sine_wave(&testSig, 440, 1.0f, 44100);
     // pad_zeros_post_signal(&testSig, signal_length);
     
-    import_wav("data/test_shortened_44100.wav", &testSig, &signalHeader);
-    if (testSig.length > signal_length) {
+    import_wav(input_filename, &testSig, &signalHeader);
+    if (testSig.length > sample_length) {
         fprintf(stderr, "Error: Signal length exceeds specified length for FFT.\n");
-        return 1;
+        return;
     }
     int old_length = testSig.length;
-    if (testSig.length < signal_length) pad_zeros_post_signal(&testSig, signal_length);
+    if (testSig.length < sample_length) pad_zeros_post_signal(&testSig, sample_length);
     
-
-    testSpectrum.realCoeff = (float*)calloc(testSig.length, sizeof(float));
-    testSpectrum.imgCoeff = (float*)calloc(testSig.length, sizeof(float));
-
     // FFT is performed
-    dsp_fft_real(&testSig, &testSpectrum, (unsigned int)atoi(argv[1]));
-    export_spectrum("sine_wave_spectrum.csv", &testSpectrum);
+    dsp_fft_real(&testSig, &testSpectrum, sample_length);
+    export_spectrum_as_csv("test.csv", &testSpectrum);
     
     // Reconstruct the signal
-    dsp_additive_synthesis_real(&testSpectrum, &reconstructedSig, atof(argv[2]));
+    dsp_additive_synthesis_real(&testSpectrum, &reconstructedSig, 0.05);
     
     // FFT on recontructed signal
-    dsp_fft_real(&reconstructedSig, &testSpectrum, (unsigned int)atoi(argv[1]));
-    export_spectrum("sine_wave_spectrum_reconstructed.csv", &testSpectrum);
+    dsp_fft_real(&reconstructedSig, &testSpectrum, sample_length);
+    export_spectrum_as_csv("test_reconstructed.csv", &testSpectrum);
     
     // export new audio
     crop_to_length(&reconstructedSig, old_length);
-    export_wav("data/reconstructed_test.wav", &reconstructedSig, &signalHeader);
+    export_wav(output_filename, &reconstructedSig, &signalHeader);
 
     // Free allocated memory
     free(testSig.data);
     free(reconstructedSig.data);
     free(testSpectrum.realCoeff);
     free(testSpectrum.imgCoeff);
+}
+
+void generateSpectrogram(char *input_filename, char *output_filename, int segment_length_pow, int segment_jump_pow) {
+    
+    Signal testSig;
+    Spectrogram spec;
+
+    WavHeader signalHeader;
+
+    // Test sin wave is generated
+    // generate_sine_wave(&testSig, 440, 1.0f, 44100);
+    // pad_zeros_post_signal(&testSig, signal_length);
+    
+    import_wav(input_filename, &testSig, &signalHeader);
+    
+    // STFT is performed
+    dsp_stft_real(&testSig, &spec, segment_length_pow, 1u<<(segment_jump_pow), 1);
+    export_spectrogram_as_hdf5(output_filename, &spec);
+
+    // Free allocated memory
+    free(testSig.data);
+    free(spec.spectrumArray);
+}
+
+
+
+int main(int argc, char *argv[]) {
+
+    generateSpectrogram(argv[1], argv[2], atoi(argv[3]), atoi(argv[4]));
 
     return 0;
 }

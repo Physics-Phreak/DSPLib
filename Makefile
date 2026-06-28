@@ -2,7 +2,7 @@ CC = gcc
 
 CFLAGS = -Wall -Wextra -std=c99 -Iinclude -g 
 
-LDFLAGS = -lm
+LDFLAGS = -lm -lhdf5_serial
 
 SRC = $(wildcard src/*.c) \
       $(wildcard src/io/*.c) \

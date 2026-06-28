@@ -34,6 +34,8 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
     //              N is the number of samples in the signal (not the same N as the input parameter)
     //      Hence in cases where f_s = N (in value), f = k (again in value)
 
+    // output must be uninitialised
+
     unsigned int num_samples = 1 << N; // 2^N samples
     if ((unsigned int)input->length != num_samples) {
         fprintf(stderr, "Error: Input signal length must be 2^N for FFT.\n");
@@ -118,6 +120,9 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
         }
     }
 
+    output->realCoeff = (float*)calloc(num_samples, sizeof(float));
+    output->imgCoeff = (float*)calloc(num_samples, sizeof(float));
+
     memcpy(output->realCoeff, tempReal, num_samples * sizeof(float));
     memcpy(output->imgCoeff, tempImg, num_samples * sizeof(float));
     output->length = num_samples;
@@ -127,4 +132,47 @@ void dsp_fft_real(Signal* input, Spectrum* output, unsigned int N) {
     free(tempReal);
     free(tempImg);
     free(reordered_signal);
+}
+
+
+
+void dsp_stft_real(Signal* input, Spectrogram* output, unsigned int segment_length_pow, 
+                                unsigned int segment_jump, unsigned int windowing) {
+
+    // Implementation of STFT using the previous FFT function.
+    // Segment length must be provided as a power of 2 (2^N), the jump need not be any fixed number
+    // The last few samples will be ignored if it is not included in the windows.
+    // Ideally, a windowing function should be passed as a pointer so that 
+    //      it is appliled on each window.
+    // Input spectrogram must be uninitialised/with an empty spectrum array.
+
+
+    Signal segment;
+
+    int segment_length = 1u << segment_length_pow;
+
+    unsigned int num_segments = ((input->length - segment_length) / segment_jump) + 1;
+
+    output->signal_sample_rate = input->sample_rate;
+    output->total_length = input->length;
+    output->segment_length = segment_length;
+    output->segment_jump = segment_jump;
+    output->num_segments = num_segments;
+
+    output->spectrumArray = (Spectrum*)malloc(num_segments*sizeof(Spectrum));
+
+    segment.length = segment_length;
+    segment.sample_rate = input->sample_rate;
+
+    segment.data = (float*)malloc(segment_length*sizeof(float));
+
+    for (int i = 0; i < num_segments; i++) {
+        memcpy(segment.data, &(input->data[i*segment_jump]), segment_length*sizeof(float));
+
+        if (windowing == 1) dsp_window_hanning(&segment);
+
+        dsp_fft_real(&segment, &(output->spectrumArray[i]), segment_length_pow);
+    }
+
+    free(segment.data);
 }
